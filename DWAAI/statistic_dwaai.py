@@ -7,6 +7,7 @@ import re
 import xarray as xr
 import geopandas as gpd
 from scipy.interpolate import Rbf
+from cartopy.geodesic import Geodesic
 import matplotlib.pyplot as plt
 import cartopy.crs as ccrs
 from shapely.vectorized import contains
@@ -68,6 +69,23 @@ def match_sta_lonlat_num():
                 lat_l.append(lat_T), lon_l.append(lon_T)
     return lat_l, lon_l
 
+def calc_scalebar(inilat, inilon, ax, figdpi):
+    geo_ = Geodesic()
+    # forward 方法：从给定点出发，沿方位角移动指定距离（米）
+    end_ = geo_.direct(points=[[inilon, inilat]], azimuths=[90],  distances=[100000])  ## 90度=正东方向,选择向东是因为一般图片都是横板排版 100000米 = 100千米
+    endlon, endlat, _ = end_[0]
+    #将这两个点从经纬度转换到地图投影坐标，计算图上距离
+    proj = ccrs.PlateCarree().transform_point
+    x_start, y_start = proj(inilon, inilat, ax.projection)
+    x_end, y_end = proj(endlon, endlat, ax.projection)
+    #用 ax.transData.transform 将投影坐标转换为显示坐标)
+    ini_point = ax.transData.transform((x_start, y_start))
+    end_point = ax.transData.transform((x_end, y_end))
+    dis1 = np.sqrt((end_point[0] - ini_point[0])**2 +  (end_point[1] - ini_point[1])**2)
+    #distance相当于坐标轴的距离，但是绘图时需要的axes中的，即要转换为0-1
+    dis2 = dis1 / figdpi / 72 #这俩参数是因为matplotlib画图渲染像素的
+    return endlon, endlat, dis2
+
 def draw_spatial(character_l, shp_fi, ax, sta_lon, sta_lat,ti_name, pic=0, **kwargs):#点图，填色图
     _shp = gpd.read_file(shp_fi)
     ax.set_extent([97, 109, 26, 34.5])
@@ -76,6 +94,18 @@ def draw_spatial(character_l, shp_fi, ax, sta_lon, sta_lat,ti_name, pic=0, **kwa
     ax.set_yticks(np.arange(26, 34.5, 2))
     ax.set_yticklabels(['26°N', '28°N', '30°N', '32°N', '34°N'], fontsize=16)
     _shp.plot(ax=ax, edgecolor='k', facecolor='none', zorder=2)
+
+    #比例尺
+    # map1 = maplt.MapFrame(Axes=ax, BaseMapproj=ccrs.PlateCarree(), Extent=[97, 109, 26, 34.5])
+    # scale_bar = map1.AddScaleBar(LOC=(0.1,0.1), Width=0.2, Color='black')
+    endlon, endlat, axes_dis = calc_scalebar(26.5, 97.5, ax, 300)
+    print(endlon, endlat, axes_dis)
+    #ax.plot([0.05, 0.05 + axes_dis], [0.05, 0.05], transform=ax.transAxes, color='black', linewidth=3)
+    ax.plot([97.5, endlon], [26.5, endlat], transform=ccrs.PlateCarree(), color='black', linewidth=1)
+    ax.plot([97.5, 97.5], [26.5, 26.6], transform=ccrs.PlateCarree(), color='black', linewidth=1)
+    ax.plot([endlon, endlon], [endlat, endlat+0.1], transform=ccrs.PlateCarree(), color='black', linewidth=1)
+    ax.text(endlon-0.3, 26.5 + 0.2, '100 km', transform=ccrs.PlateCarree(), fontsize=12)
+    ax.text(97.5-0.1, 26.5 + 0.2, '0', transform=ccrs.PlateCarree(), fontsize=12)
 
     mask_1 = ~np.isnan(character_l)
     chara_1 = character_l[mask_1]
