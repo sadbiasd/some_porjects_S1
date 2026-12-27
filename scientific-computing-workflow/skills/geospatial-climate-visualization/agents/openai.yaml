@@ -1,0 +1,6 @@
+interface:
+  display_name: "空间与气候科学制图"
+  short_description: "制作并检查 Cartopy、GeoPandas 等科研空间专题图"
+  default_prompt: "使用空间与气候科学制图 Skill，核对 CRS、投影、空间范围、图层、色标和输出图件质量。"
+policy:
+  allow_implicit_invocation: true

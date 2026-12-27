@@ -1,0 +1,6 @@
+interface:
+  display_name: "时空数据处理"
+  short_description: "检查、对齐、转换和验证时空科研数据"
+  default_prompt: "使用时空数据处理 Skill 检查当前项目数据，并按要求执行可追溯的数据整理。"
+policy:
+  allow_implicit_invocation: true

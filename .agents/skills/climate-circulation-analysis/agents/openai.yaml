@@ -1,0 +1,6 @@
+interface:
+  display_name: "气候环流分析"
+  short_description: "开展环流距平、天气过程合成和垂直结构诊断"
+  default_prompt: "使用气候环流分析 Skill 检查事件样本、气候态、环流距平、垂直结构和显著性检验。"
+policy:
+  allow_implicit_invocation: true

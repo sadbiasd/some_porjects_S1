@@ -1,0 +1,6 @@
+interface:
+  display_name: "事件识别与关联"
+  short_description: "识别和追踪格点、站点及区域时空事件"
+  default_prompt: "使用事件识别与关联 Skill 梳理事件定义、识别、时空关联和事件目录验证。"
+policy:
+  allow_implicit_invocation: true
